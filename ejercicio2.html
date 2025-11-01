@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Ejercicio 2</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body { font-family: system-ui, Arial, sans-serif; margin: 24px; }
+    textarea { width: 100%; max-width: 640px; padding: 8px; }
+    button { padding: 8px 12px; cursor: pointer; margin-right: 8px; }
+    .resultado { white-space: pre-wrap; background:#fafafa; border:1px dashed #ccc; padding:8px; border-radius:6px; margin-top:8px; }
+    .aviso { color:#b00; font-weight:600; }
+  </style>
+</head>
+<body>
+
+<h2>Ejercicio 2</h2>
+<p>Compresión: rachas de letras (aaa → 3a). El espacio se guarda como <b>?</b>. No se aceptan números en el texto original.</p>
+
+<textarea id="entradaTexto" rows="3" placeholder='Ejemplos: "holaaaa mundo" o "aaabbcaaaa"'></textarea>
+<div style="margin-top:8px;">
+  <button id="botonComprimir">Comprimir</button>
+  <button id="botonDescomprimir">Descomprimir</button>
+</div>
+
+<p id="avisoTexto" class="aviso" aria-live="polite"></p>
+<div id="salidaTexto" class="resultado" aria-live="polite"></div>
+
+<script>
+  "use strict";
+
+  //Nombre de la función: esCadenaValidaParaComprimir
+  const esCadenaValidaParaComprimir = (texto) => {
+    //Constante con el patrón permitido: letras (incluye acentos y ñ) y espacios
+    const patron = /^[A-Za-zÁÉÍÓÚÜáéíóúüÑñ ]*$/;
+    //Devuelve true si el texto cumple el patrón
+    return patron.test(texto);
+  };
+
+  //Nombre de la función: comprimirCadena
+  const comprimirCadena = (texto) => {
+    //Condicional que valida que no haya números ni símbolos
+    if (!esCadenaValidaParaComprimir(texto)) {
+      //Lanza un error si el texto no es válido
+      throw new Error("Solo se permiten letras y espacios (sin números ni símbolos).");
+    }
+    //Condicional si el texto está vacío
+    if (texto.length === 0) return "";
+
+    //Variable que guardará el resultado comprimido
+    let resultado = "";
+    //Variable índice para recorrer el texto
+    let i = 0;
+
+    //Bucle que recorre cada carácter del texto
+    while (i < texto.length) {
+      //Constante con el carácter actual
+      const caracter = texto[i];
+
+      //Condicional para convertir el espacio a '?'
+      if (caracter === " ") {
+        //Añade un '?' al resultado cuando hay un espacio
+        resultado += "?";
+        //Avanza al siguiente carácter
+        i++;
+        //Continúa el bucle
+        continue;
+      }
+
+      //Variable que cuenta cuántas veces se repite la misma letra
+      let repeticiones = 1;
+      //Bucle que suma repeticiones mientras la letra sea igual
+      while (i + repeticiones < texto.length && texto[i + repeticiones] === caracter) {
+        //Aumenta el contador de repeticiones
+        repeticiones++;
+      }
+
+      //Condicional que decide cómo escribir la racha
+      if (repeticiones > 1) {
+        //Si hay racha, escribe número seguido de la letra
+        resultado += String(repeticiones) + caracter;
+      } else {
+        //Si no hay racha, escribe la letra tal cual
+        resultado += caracter;
+      }
+
+      //Avanza el índice tantas posiciones como repeticiones
+      i += repeticiones;
+    }
+
+    //Devuelve el texto ya comprimido
+    return resultado;
+  };
+
+  //Nombre de la función: descomprimirCadena
+  const descomprimirCadena = (texto) => {
+    //Condicional si el texto está vacío
+    if (texto.length === 0) return "";
+
+    //Variable que guardará el resultado descomprimido
+    let resultado = "";
+    //Variable índice para recorrer el texto comprimido
+    let i = 0;
+
+    //Bucle que recorre el texto comprimido
+    while (i < texto.length) {
+      //Constante con el carácter actual
+      const caracter = texto[i];
+
+      //Condicional para convertir '?' en espacio
+      if (caracter === "?") {
+        //Añade un espacio al resultado
+        resultado += " ";
+        //Avanza una posición
+        i++;
+        //Continúa el bucle
+        continue;
+      }
+
+      //Condicional para detectar si viene un número (rachas)
+      if (/\d/.test(caracter)) {
+        //Variable con el número en formato texto (puede tener varias cifras)
+        let numeroTexto = "";
+        //Bucle que acumula todas las cifras seguidas
+        while (i < texto.length && /\d/.test(texto[i])) {
+          //Concatena la cifra actual al número
+          numeroTexto += texto[i];
+          //Avanza una posición
+          i++;
+        }
+        //Constante con el número convertido a tipo Number
+        const cantidad = Number(numeroTexto);
+        //Constante con la letra que debe venir después del número
+        const letra = texto[i];
+
+        //Condicional que valida que exista una letra después del número
+        if (!letra || !/[A-Za-zÁÉÍÓÚÜáéíóúüÑñ]/.test(letra)) {
+          //Lanza un error si el formato comprimido no es correcto
+          throw new Error("Formato comprimido no válido (falta la letra tras el número).");
+        }
+
+        //Añade la letra repetida 'cantidad' veces al resultado
+        resultado += letra.repeat(cantidad);
+        //Avanza una posición para saltar la letra usada
+        i++;
+        //Continúa el bucle
+        continue;
+      }
+
+      //Condicional para letras sueltas (sin número)
+      if (/[A-Za-zÁÉÍÓÚÜáéíóúüÑñ]/.test(caracter)) {
+        //Añade la letra tal cual al resultado
+        resultado += caracter;
+        //Avanza una posición
+        i++;
+        //Continúa el bucle
+        continue;
+      }
+
+      //Si se llega aquí, el formato no es válido
+      throw new Error("Formato comprimido no válido.");
+    }
+
+    //Devuelve el texto original reconstruido
+    return resultado;
+  };
+
+  //Constantes que guardan las referencias a los elementos de la página
+  const entradaTexto = document.getElementById("entradaTexto");
+  const avisoTexto = document.getElementById("avisoTexto");
+  const salidaTexto = document.getElementById("salidaTexto");
+  const botonComprimir = document.getElementById("botonComprimir");
+  const botonDescomprimir = document.getElementById("botonDescomprimir");
+
+  //Nombre de la función: manejarComprimir (evento del botón Comprimir)
+  const manejarComprimir = () => {
+    //Limpia el mensaje de aviso antes de empezar
+    avisoTexto.textContent = "";
+    //Bloque try/catch para capturar errores de validación
+    try {
+      //Constante con el resultado de comprimir el texto del textarea
+      const comprimido = comprimirCadena(entradaTexto.value);
+      //Muestra el resultado comprimido en pantalla
+      salidaTexto.textContent = comprimido;
+    } catch (e) {
+      //Si hay error, borra la salida y muestra el mensaje de error
+      salidaTexto.textContent = "";
+      avisoTexto.textContent = e.message;
+    }
+  };
+
+  //Nombre de la función: manejarDescomprimir (evento del botón Descomprimir)
+  const manejarDescomprimir = () => {
+    //Limpia el mensaje de aviso antes de empezar
+    avisoTexto.textContent = "";
+    //Bloque try/catch para capturar errores de formato
+    try {
+      //Constante con el resultado de descomprimir el texto del textarea
+      const descomprimido = descomprimirCadena(entradaTexto.value);
+      //Muestra el resultado descomprimido en pantalla
+      salidaTexto.textContent = descomprimido;
+    } catch (e) {
+      //Si hay error, borra la salida y muestra el mensaje de error
+      salidaTexto.textContent = "";
+      avisoTexto.textContent = e.message;
+    }
+  };
+
+  //Asocia la función manejarComprimir al botón Comprimir
+  botonComprimir.addEventListener("click", manejarComprimir);
+  //Asocia la función manejarDescomprimir al botón Descomprimir
+  botonDescomprimir.addEventListener("click", manejarDescomprimir);
+</script>
+
+</body>
+</html>

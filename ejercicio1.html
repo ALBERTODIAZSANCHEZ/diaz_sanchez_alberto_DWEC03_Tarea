@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Ejercicio 1</title>
+</head>
+<body>
+
+<h2>Ejercicio 1</h2>
+
+<button type="button" onclick="mostrarInfo()">
+  Click para ver la fecha y abrir la ventana
+</button>
+
+<p id="demo"></p>
+
+<script>
+  "use strict";
+
+  //Nombre de la función: obtenerFechaFormateada
+  const obtenerFechaFormateada = () => {
+    //Constante que guarda la fecha actual del sistema
+    const ahora = new Date();
+    //Constante que guarda el día con dos cifras
+    const dia = String(ahora.getDate()).padStart(2, "0");
+    //Constante que guarda el mes con dos cifras (los meses empiezan en 0)
+    const mes = String(ahora.getMonth() + 1).padStart(2, "0");
+    //Constante que guarda el año con cuatro cifras
+    const anio = ahora.getFullYear();
+    //Devuelvo un objeto con el texto listo y el año por separado
+    return { texto: dia + "/" + mes + "/" + anio, anio: anio };
+  };
+
+  //Nombre de la función: diasHastaFinDeAnio
+  const diasHastaFinDeAnio = () => {
+    //Constante con la fecha de hoy
+    const hoy = new Date();
+    //Constante con el 31 de diciembre del año actual
+    const fin = new Date(hoy.getFullYear(), 11, 31, 23, 59, 59, 999);
+    //Constante con la diferencia en milisegundos
+    const ms = fin - hoy;
+    //Constante con la diferencia en días redondeando hacia arriba
+    const dias = Math.ceil(ms / (1000 * 60 * 60 * 24));
+    //Devuelvo 0 si ya pasó el 31/12, si no devuelvo los días que faltan
+    return dias >= 0 ? dias : 0;
+  };
+
+  //Nombre de la función: mostrarInfo
+  const mostrarInfo = () => {
+    //Constante con la fecha formateada y el año actual
+    const datos = obtenerFechaFormateada();
+    //Constante con los días que faltan para fin de año
+    const dias = diasHastaFinDeAnio();
+    //Constante con la frase final que se mostrará
+    const frase = "Hoy es " + datos.texto +
+                  " y faltan " + dias +
+                  " días para fin de año (" + datos.anio + ").";
+
+    //Muestra en la página principal la frase calculada
+    document.getElementById("demo").textContent = frase;
+
+    //Constante que abre una ventana de 600x400 píxeles
+    const subVentana = window.open("", "ventanaFecha", "width=600,height=400");
+    //Condicional por si el navegador bloquea la ventana emergente
+    if (!subVentana) {
+      //Muestra un aviso si las ventanas emergentes están bloqueadas
+      alert("Activa las ventanas emergentes para esta página.");
+      //Termina la función si no se pudo abrir
+      return;
+    }
+
+    //Constante que guarda el documento de la subventana para trabajar más cómodo
+    const doc = subVentana.document;
+    //Titulo de la subventana
+    doc.title = "Fecha y cuenta atrás";
+
+    //Limpia el cuerpo de la subventana por si había contenido previo
+    doc.body.innerHTML = "";
+
+    //Crea un encabezado para la subventana
+    const titulo = doc.createElement("h3");
+    //Texto del encabezado
+    titulo.textContent = "Información de hoy";
+
+    //Crea un párrafo para colocar la frase calculada
+    const parrafo = doc.createElement("p");
+    //Texto del párrafo con la frase final
+    parrafo.textContent = frase;
+
+    //Crea un estilo sencillo para la subventana
+    const estilo = doc.createElement("style");
+    //Contenido del estilo para usar una fuente legible y márgenes
+    estilo.textContent = "body{font-family:system-ui,Arial,sans-serif;margin:24px}";
+
+    //Inserta el estilo en la cabecera de la subventana
+    doc.head.appendChild(estilo);
+    //Inserta el título en el cuerpo de la subventana
+    doc.body.appendChild(titulo);
+    //Inserta el párrafo en el cuerpo de la subventana
+    doc.body.appendChild(parrafo);
+  };
+
+  //Expone la función en window para que el atributo onclick pueda usarla
+  window.mostrarInfo = mostrarInfo;
+</script>
+
+</body>
+</html>
+

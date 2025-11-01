@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Ejercicio 3</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body { font-family: system-ui, Arial, sans-serif; margin: 24px; }
+    button { padding: 8px 12px; cursor: pointer; margin-right: 8px; }
+  </style>
+</head>
+<body>
+
+<h2>Ejercicio 3</h2>
+
+<button id="botonContar">Sumar 1 click</button>
+<button id="botonReiniciar">Reiniciar</button>
+
+<p><strong>Clicks acumulados:</strong> <span id="valorContador">0</span></p>
+<p>Tope técnico (entero seguro): <code id="topeSeguro"></code></p>
+
+<script>
+  "use strict";
+
+  //Constante con la clave que usaremos en localStorage
+  const claveAlmacen = "contadorClicks";
+  //Constante con el máximo entero seguro en JavaScript
+  const limiteSeguro = Number.MAX_SAFE_INTEGER;
+
+  //Nombre de la función: leerContador
+  const leerContador = () => {
+    //Constante que obtiene el valor guardado en localStorage
+    const guardado = localStorage.getItem(claveAlmacen);
+    //Devuelve 0 si no hay nada guardado, si no convierte el texto a número
+    return guardado ? Number(guardado) : 0;
+  };
+
+  //Nombre de la función: guardarContador
+  const guardarContador = (valor) => {
+    //Guarda el número en localStorage convertido a cadena
+    localStorage.setItem(claveAlmacen, String(valor));
+  };
+
+  //Nombre de la función: pintarContador
+  const pintarContador = (valor) => {
+    //Muestra el valor actualizado con formato de miles en español
+    valorContador.textContent = valor.toLocaleString("es-ES");
+  };
+
+  //Constantes con referencias a los elementos del HTML
+  const valorContador = document.getElementById("valorContador");
+  const topeSeguro = document.getElementById("topeSeguro");
+  const botonContar = document.getElementById("botonContar");
+  const botonReiniciar = document.getElementById("botonReiniciar");
+
+  //Muestra el tope seguro formateado
+  topeSeguro.textContent = limiteSeguro.toLocaleString("es-ES");
+
+  //Variable que guarda el valor actual del contador
+  let contador = leerContador();
+  //Pinta el contador al cargar la página
+  pintarContador(contador);
+
+  //Nombre de la función: manejarSumar (evento del botón Sumar 1 click)
+  const manejarSumar = () => {
+    //Condicional: si se ha llegado al máximo entero, no permite seguir
+    if (contador >= limiteSeguro) {
+      //Muestra un aviso y termina la función
+      alert("Ya no se pueden realizar más clicks");
+      return;
+    }
+    //Suma 1 al contador
+    contador += 1;
+    //Guarda el nuevo valor en localStorage
+    guardarContador(contador);
+    //Actualiza el número mostrado en pantalla
+    pintarContador(contador);
+  };
+
+  //Nombre de la función: manejarReiniciar (evento del botón Reiniciar)
+  const manejarReiniciar = () => {
+    //Pone el contador a cero
+    contador = 0;
+    //Guarda el cero en localStorage
+    guardarContador(contador);
+    //Actualiza la vista
+    pintarContador(contador);
+  };
+
+  //Asocia los eventos click a sus funciones correspondientes
+  botonContar.addEventListener("click", manejarSumar);
+  botonReiniciar.addEventListener("click", manejarReiniciar);
+</script>
+
+</body>
+</html>

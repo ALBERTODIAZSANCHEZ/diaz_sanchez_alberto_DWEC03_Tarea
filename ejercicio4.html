@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Ejercicio 4</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body { font-family: system-ui, Arial, sans-serif; margin: 24px; }
+    .cuenta { font-size: 2rem; }
+  </style>
+</head>
+<body>
+
+<h2>Ejercicio 4</h2>
+<p>Se redirige en <span id="segundos" class="cuenta">3</span>…</p>
+<p>Destino: <code id="destinoTexto">https://github.com/ALBERTODIAZSANCHEZ/</code></p>
+
+<script>
+  "use strict";
+
+  //Constante con la URL a la que se va a redirigir
+  const urlDestino = "https://github.com/ALBERTODIAZSANCHEZ/";
+  //Constante con la etiqueta donde se muestra el número de segundos
+  const etiquetaSegundos = document.getElementById("segundos");
+  //Constante donde se muestra el destino en texto
+  const destinoTexto = document.getElementById("destinoTexto");
+  //Asigna el texto del destino para que quede claro en pantalla
+  destinoTexto.textContent = urlDestino;
+
+  //Variable con los segundos restantes para la cuenta atrás
+  let segundosRestantes = 3;
+
+  //Nombre de la función: actualizarCuentaAtras
+  const actualizarCuentaAtras = () => {
+    //Resta 1 segundo al contador
+    segundosRestantes -= 1;
+    //Actualiza el número en pantalla
+    etiquetaSegundos.textContent = String(segundosRestantes);
+    //Condicional: cuando llega a 0, hace la redirección
+    if (segundosRestantes <= 0) {
+      //Detiene el temporizador
+      clearInterval(temporizador);
+      //Cambia la página a la URL indicada
+      window.location.href = urlDestino;
+    }
+  };
+
+  //Constante con el temporizador que se ejecuta cada 1000 ms
+  const temporizador = setInterval(actualizarCuentaAtras, 1000);
+</script>
+
+</body>
+</html>
